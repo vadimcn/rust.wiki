@@ -11,7 +11,7 @@ coro_expr : 'coro' ident [ '(' param_list ')' ] [ '->' type ] block ;
 
 Coroutine body may use the same statements as a normal lambda function, but also a **yield** statement:
 ```
-yield_stmt : 'yield' [ expr ];
+yield_stmt : 'yield' [ expr ] ;
 ```
 
 Usage of co-routine is similar to a normal lambda:
@@ -26,6 +26,12 @@ enum CoResult<S,T> {
 }
 ```
 
+## Applications
+
+### Iterators
+
+```
+impl<T> Iterator<T> for 
 Example: 
 ```
 let counter : ~fn(int) -> int = coro(max) {
