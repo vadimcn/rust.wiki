@@ -9,21 +9,28 @@ param_list : param [',' param ]* ;
 coro_expr : 'coro' ident [ '(' param_list ')' ] [ '->' type ] block ;
 ```
 
-Coroutine body may use the same statements as a normal lambda, plus **yield** statement:
+Coroutine body may use the same statements as a normal lambda function, but also a **yield** statement:
 ```
 yield_stmt : 'yield' [ expr ];
 ```
 
+Usage of co-routine is similar to a normal lambda:
+```
+let cofn = coro(arg : A] { /* body */ }
+```
+The type of cofn is `~fn<S> CoResult<S,T>`, where CoResult is defined as follows:
 ```
 enum CoResult<S,T> {
     Yield<S>,
     Return<T>
 }
 ```
-Coroutines 
 
+Example: 
 ```
-let c : = coro(arg : int] -> ~str {
-    let a = yield 
+let counter : ~fn(int) -> int = coro(max) {
+    let i = 0;
+    while i < max {
+        i += yield i;
+    }
 }
-```
