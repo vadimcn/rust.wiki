@@ -14,18 +14,46 @@ Coroutine body may use the same statements as a normal lambda function, but also
 yield_stmt : 'yield' [ expr ] ;
 ```
 
+This is used as follows:
+```
+let co_closure = [&|~|@] (arg1:A1, arg2:A1 ...) {
+    ...
+    let (a1,a2,...) = yield y1;
+    ...
+    let (b1,b2,...) = yield y2;
+    ...
+    result
+}
+```
+
+The type of a closure is ```[&|~|@] fn (A1, A2, ...) -> CoResult<Y,R>```, where:
+`Y` is the super-type of all yielded values, i.e. y1, y2,
+`R` is the type of the return value, 
+and `CoResult` is defined as follows:
+```
+enum CoResult<S,T> {
+    Yield<S>,
+    Return<T>
+}
+```
+
 ## Semantics
+
+Coroutine is translated into a closure
 
 Let's say we have the following example:
 ```
-let co_fn = coro(a: int) {
-    let mut i = a;
-    while i < 100 {
-        let inc = yield i;
-        i = i + inc;
+fn main() {
+    let co_fn = coro(a: int) {
+        let mut i = a;
+        while i < 100 {
+            let inc = yield i;
+            i = i + inc;
+        }
+        return i.to_str();
     }
-    return i.to_str();
 }
+
 ```
 The signature of co_fn is ```&fn(a:int) -> CoResult<int,~str>```
 
