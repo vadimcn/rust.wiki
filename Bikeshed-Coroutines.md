@@ -14,6 +14,53 @@ Coroutine body may use the same statements as a normal lambda function, but also
 yield_stmt : 'yield' [ expr ] ;
 ```
 
+## Semantics
+
+Let's say we have the following example:
+```
+let co_fn = coro(a: int) {
+    let mut i = a;
+    while i < 100 {
+        let inc = yield i;
+        i = i + inc;
+    }
+    return i.to_str();
+}
+```
+The signature of co_fn is ```&fn(a:int) -> CoResult<int,~str>```
+
+``` 
+struct Closure {
+    int state;
+    int i;
+}
+
+impl Closure {
+    fn invoke(&mut self, a: int) {
+        match (state) {
+            0 => goto state_0;
+            1 => goto state_1;
+        }
+
+    state_0:
+        let self.i = a;
+        while self.i < 100 {
+            self.state = 1;
+            return Yield(self.i);
+    state_1:
+            let inc = a;
+            self.i = self.i + inc;
+        }
+        return Return(self.i.to_str());
+    }
+}
+
+The first time this closure is invoked
+
+**coro** creates a closure with the following signature:
+
+
+
 Usage of co-routine is similar to a normal lambda:
 ```
 let cofn = coro(arg : A] { /* body */ }
@@ -30,13 +77,27 @@ enum CoResult<S,T> {
 
 ### Iterators
 
+Iterator adapter
 ```
-impl<T> Iterator<T> for 
-Example: 
-```
-let counter : ~fn(int) -> int = coro(max) {
-    let i = 0;
-    while i < max {
-        i += yield i;
+impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
+    fn next(&mut self) -> Option<T> {
+        match (*self)() {
+            Yield(x) => Some(x),
+            Return(*) => None
+        }
     }
 }
+```
+
+```
+impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
+    fn iter(self) -> Iterator<'self, T> {
+        coro {
+            let mut i = 0;
+            while i < self.len() {
+                yield self[i];
+            }
+        }
+    }
+}
+```
