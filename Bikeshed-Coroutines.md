@@ -124,13 +124,13 @@ in the livenses checking, borrow checking, type inference, etc, passes **yield**
 to function calls.
 
 Changes:
-* Types of <expr> of all **yield** expressions are sub-typed to the `Y` type parameter of the co-routine return value.
-* Type of tail expression is unified with the `R` type parameter of the co-routine return value.
+* Types of <expr> of all **yield** expressions are sub-typed to the Y type parameter of the co-routine return value.
+* Type of tail expression is unified with the R type parameter of the co-routine return value.
 
 During code generation:
-* `state` variable is added into the closure.
+* 'state' variable is added into the closure.
 * Local variables whose lifetime straddles any **yield** expression are hoisted inth the closure.  Note that this only moves their storage location, lifetimes stay intact.
-* A "master switch" is added at the top of the function to transfer control to the right location according to `state`.
+* A "master switch" is added at the top of the function to transfer control to the right location according to current state.
 * **yield** expressions are transformed into the equivalent of
 ```
 self.state = <N>;
