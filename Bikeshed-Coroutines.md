@@ -56,14 +56,15 @@ enum CoResult<Y,R> {
 
 The first time `coroutine` is called, execution starts at the top, and passed parameters are assigned to a1, a2 and a3.  When execution reaches the first **yield** statement, control is returned to the caller, and the result is `Yield(<value being yielded>)`, in this case `Yield(y1)`.
 
-The second time `coroutine` is called, execution resumes from the last **yield** expression, and the result of the **yield** is a tuple containing parameters passed in.
+The second time `coroutine` is called, execution resumes from the last **yield** expression, the value of which being a tuple containing parameters passed in by the caller.
 
 And so on.   When execution reaches end of the co-routine body, it returns for the last time, passing back value of the tail expression wrapped in Return(), i.e. `Return(result)`.
 
+Attempting to invoke co-routine after that will cause task abort.
 
 ## 'Physics' of co-routines
 
-The above example is translated into something like this (assume for a second that Rust supports **goto** statements):
+The above example is translated into something like this (assume for a second that Rust supports **goto** statement):
 ```
 struct Closure {
     state : int;
