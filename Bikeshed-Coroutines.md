@@ -44,8 +44,8 @@ loop {
 
 ## Semantics
 The type of the closure in the example above is ```[&|~|@] fn (A1, A2, A3) -> CoResult<Y, R>```, where:
-**Y** is the inferred super-type of all yielded values, i.e. `y1`, `y2`,
-**R** is the type of the tail expression of the co-routine body, 
+**Y** is the inferred super-type of all yielded values,
+**R** is the type of the tail expression of co-routine body, 
 and **CoResult** is defined as follows:
 ```
 enum CoResult<Y,R> {
@@ -54,7 +54,7 @@ enum CoResult<Y,R> {
 }
 ```
 
-The first time `coroutine` is called, execution starts at the top, and arguments are assigned to a1, a2 and a3.  When execution reaches the first **yield** statement, control is returned to the caller, and the result is `Yield(<value being yielded>)`, in this case `Yield(y1)`.
+The first time `coroutine` is called, execution starts at the top, and passed parameters are assigned to a1, a2 and a3.  When execution reaches the first **yield** statement, control is returned to the caller, and the result is `Yield(<value being yielded>)`, in this case `Yield(y1)`.
 
 The second time `coroutine` is called, execution resumes from the last **yield** expression, and the result of the **yield** is a tuple containing parameters passed in.
 
