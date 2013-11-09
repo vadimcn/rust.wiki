@@ -75,7 +75,7 @@ struct Closure {
 
 impl Closure {
     pub fn invoke(&mut self, a1:A1, a2:A2, a3: A3) {
-        match (state) {
+        match (self.state) {
             0 => goto state_0,
             1 => goto state_1,
             2 => goto state_2,
@@ -138,7 +138,31 @@ return Yield(<expr>;
 state_<N>:
 ```
 
-* Tail expression wrapped in `Return(...)` 
+* Tail expression gets wrapped in `Return(...)` 
+
+### Cleanup
+
+When a "normal" lambda closure goes out of scope, Rust runs destructors for all of closure's fields.
+
+However with co-routines, liveness of locals hoisted into the closure depends on its' current state.  
+If co-routine runs to completion, all is well, because locals will be disposed of in the course of normal execution. 
+However when co-routine closure gets destroyed "prematurely", some extra clean-up will be needed:
+
+```
+impl Drop for Closure {
+    fn drop(&mut self) {
+        match (self.state) {
+            1 => { /* clean-up locals alive around state_1 */ },
+            2 => { /* clean-up locals alive around state_2 */ }
+            ...
+            _ => ()
+        }
+    }
+}
+
+```
+
+
 
 ## Applications
 
