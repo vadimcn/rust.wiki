@@ -167,7 +167,8 @@ impl Drop for Closure {
 
 ### Iterators
 
-With the help of the following adapter...
+With the help of the following adapter,
+```
 impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
     fn next(&mut self) -> Option<T> {
         match (*self)() {
