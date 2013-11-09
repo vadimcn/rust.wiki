@@ -11,14 +11,13 @@ param : ident [ ':' type ] ;
 param_list : param [',' param ]* ;
 coro_expr : 'coro' ident [ '(' param_list ')' ] [ '->' type ] block ;
 ```
-Coroutine body may use the same statements as a normal lambda function, but also a **yield** statement:
+Coroutine body may use the same statements as a normal lambda function, with an addition of **yield** statement:
 ```
 yield_stmt : 'yield' [ expr ] ;
 ```
 
 ### Example Usage
 
-This is used as follows:
 ```
 let coroutine = [&|~|@] coro (a1:A1, a2:A2, a3: A3) {
     ...
