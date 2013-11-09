@@ -83,7 +83,7 @@ impl Closure {
         }
       state_0:
         ...
-        self.i = 10
+        self.i = 10;
         while self.i >= 0 {
             ...
             self.state = 1;
@@ -120,8 +120,7 @@ loop {
 ## Applications
 
 ### Iterators
-
-Iterator adapter
+With the help of the following adapter...
 ```
 impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
     fn next(&mut self) -> Option<T> {
@@ -132,7 +131,7 @@ impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
     }
 }
 ```
-
+... we can implement collection iterator in "procedural" style:
 ```
 impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
     fn iter(self) -> Iterator<'self, T> {
