@@ -39,7 +39,6 @@ loop {
         Yield(x) => { ... };
         Return(y) => break; // reached the end of the co-routine
     } 
-    count = count + 1;
 }
 ```
 
@@ -64,10 +63,10 @@ And so on.   When execution reaches end of the co-routine body, it returns for t
 ## 'Physics' of co-routines
 
 The above example is translated into something like this (assume for a second that Rust supports **goto** statements):
-
+```
 struct Closure {
-    int state;
-    int i;
+    state : int;
+    i : int;
 }
 
 impl Closure {
@@ -85,13 +84,11 @@ impl Closure {
             ...
             self.state = 1;
             return Yield(y1);
-
           state_1:
             let (b1,b2,b3) = (a1, a2, a3);
             ...
             self.state = 2;
             return Yield(y2);
-
           state_2:
             let (c1,c2,c3) = (a1, a2, a3);
             ...
@@ -101,40 +98,18 @@ impl Closure {
         self.state = -1;
         return Return(result);
     }
-    fn invoke(&mut self, a1:A1, a2:A2, a3:A3) -> CoResult<Y, R>{
-        match (state) {
-            0 => goto state_0;
-            1 => goto state_1;
-        }
-
-    state_0:
-        let self.i = a;
-        while self.i < 100 {
-            self.state = 1;
-            return Yield(self.i);
-    state_1:
-            let inc = a;
-            self.i = self.i + inc;
-        }
-        return Return(self.i.to_str());
-    }
 }
-
-The first time this closure is invoked
-
-**coro** creates a closure with the following signature:
-
-
-
-Usage of co-routine is similar to a normal lambda:
 ```
-let cofn = coro(arg : A] { /* body */ }
+And on the caller side:
 ```
-The type of cofn is `~fn<S> CoResult<S,T>`, where CoResult is defined as follows:
-```
-enum CoResult<S,T> {
-    Yield<S>,
-    Return<T>
+let coroutine = ~Closure { state: 0 };
+
+loop {
+    let result = coroutine(<arg1>, <arg2>, <arg3>);
+    match result {
+        Yield(x) => { ... };
+        Return(y) => break; // reached the end of the co-routine
+    } 
 }
 ```
 
