@@ -131,7 +131,8 @@ During code generation:
 * `state` variable is added into the closure.
 * Local variables whose lifetime straddles any **yield** expression are hoisted inth the closure.  Note that this only moves their storage location, lifetimes stay intact.
 * A "master switch" is added at the top of the function to transfer control to the right location according to `state`.
-* **yield** expressions are transformed into the equivalent of```
+* **yield** expressions are transformed into the equivalent of
+```
 self.state = <N>;
 return Yield(<expr>;
 state_<N>:
@@ -140,8 +141,8 @@ state_<N>:
 ## Applications
 
 ### Iterators
+
 With the help of the following adapter...
-```
 impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
     fn next(&mut self) -> Option<T> {
         match (*self)() {
