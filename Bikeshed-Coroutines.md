@@ -138,7 +138,7 @@ return Yield(<expr>;
 state_<N>:
 ```
 
-* Tail expression gets wrapped in `Return(...)` 
+* Tail expression is translated as `return Return(...)` 
 
 ### Cleanup
 
