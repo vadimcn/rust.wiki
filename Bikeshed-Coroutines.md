@@ -145,7 +145,7 @@ state_<N>:
 When a "normal" lambda closure goes out of scope, Rust runs destructors for all of closure's fields.
 
 However with co-routines, liveness of locals hoisted into the closure depends on its' current state.  
-If co-routine runs to completion, all is well, because locals will be disposed of in the course of normal execution. 
+If co-routine runs to completion, all is well, because locals will have been disposed of in the course of normal execution. 
 However when co-routine closure gets destroyed "prematurely", some extra clean-up will be needed:
 
 ```
