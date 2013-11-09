@@ -11,9 +11,9 @@ coro_expr : 'coro' ident [ '(' [ param_list ] ')' [ '->' type ] ] block ;
 param_list : param [',' param ]* ;
 param : ident [ ':' type ] ;
 ```
-Coroutine body may use the same statements as a normal lambda function, with an addition of **yield** statement:
+Coroutine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
 ```
-yield_stmt : 'yield' [ expr ] ;
+yield_expr : 'yield' [ expr ] ;
 ```
 
 ### Example Usage
@@ -45,7 +45,7 @@ loop {
 
 ## Semantics
 The type of the closure in the example above is ```[&|~|@] fn (A1, A2, A3) -> CoResult<Y, R>```, where:
-* A1,A2,A3 are the types of co-routine arguments and (A1,A2,A3) is the return type of **yield** statements in co-routine body,
+* A1,A2,A3 are the types of co-routine arguments and (A1,A2,A3) is the return type of **yield** expression in co-routine body,
 * Y is the inferred super-type of all yielded values,
 * R is the type of the tail expression of co-routine body, 
 * CoResult is defined as follows:
@@ -56,7 +56,7 @@ enum CoResult<Y,R> {
 }
 ```
 
-The first time `coroutine` is called, execution starts at the top, and passed parameters are assigned to a1, a2 and a3.  When execution reaches the first **yield** statement, control is returned to the caller, and the result is `Yield(<value being yielded>)`, in this case `Yield(y1)`.
+The first time `coroutine` is called, execution starts at the top, and passed parameters are assigned to a1, a2 and a3.  When execution reaches the first **yield** expression, control is returned to the caller, and the result is `Yield(<value being yielded>)`, in this case `Yield(y1)`.
 
 The second time `coroutine` is called, execution resumes from the last **yield** expression, the value of which being a tuple containing parameters passed in by the caller.
 
@@ -120,7 +120,7 @@ loop {
 ### Implementation notes
 
 I believe that for the most part, Rust compilation passes can treat co-routines just like normal lambdas, and
-in the livenses checking, borrow checking, type inference, etc, passes **yield** statements can be treated similarly 
+in the livenses checking, borrow checking, type inference, etc, passes **yield** expressions can be treated similarly 
 to function calls.
 
 Changes:
@@ -129,7 +129,7 @@ Changes:
 
 During code generation:
 * `state` variable is added to the closure.
-* Local variables whose lifetime straddles any **yield** statement are hoisted inth the closure.  Note that this only moves their storage, lifetimes stay intact.
+* Local variables whose lifetime straddles any **yield** expression are hoisted inth the closure.  Note that this only moves their storage, lifetimes stay intact.
 * "master switch" is added at the top of the function to transfer control to the right location according to `state`
 * **yield** expressions are transformed as shown above.
 
