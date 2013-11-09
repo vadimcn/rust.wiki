@@ -137,6 +137,7 @@ self.state = <N>;
 return Yield(<expr>;
 state_<N>:
 ```
+* Tail expression wrapped in `Return(...)`
 
 ## Applications
 
