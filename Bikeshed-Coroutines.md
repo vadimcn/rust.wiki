@@ -117,6 +117,22 @@ loop {
 }
 ```
 
+### Implementation notes
+
+I believe that for the most part, Rust compilation passes can treat co-routines just like normal lambdas, and
+in the livenses checking, borrow checking, type inference, etc, passes **yield** statements are treated similarly to function calls.
+
+Changes:
+* Types of "parameters" of **yield** expressions are sub-typed to the `Y` type parameter of the co-routine return value.
+* Type of tail expression is unified with the `R` type parameter of the co-routine return value.
+
+During code generation:
+* `state` variable is added to the closure.
+* Local variables whose lifetime straddles any **yield** statement are hoisted inth the closure.  Note that this only moves their storage, lifetimes stay intact.
+* "master switch" is added at the top of the function to transfer control to the right location according to `state`
+* **yield** expressions are transformed as shown above.
+
+
 ## Applications
 
 ### Iterators
@@ -143,4 +159,11 @@ impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
         }
     }
 }
+```
+
+
+### Async I/O
+
+```
+
 ```
