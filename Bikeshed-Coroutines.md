@@ -56,9 +56,9 @@ enum CoResult<Y,R> {
 }
 ```
 
-The first time `coroutine` is called, execution starts at the top, and passed parameters are assigned to a1, a2 and a3.  When execution reaches the first **yield** expression, control is returned to the caller, and the result is `Yield(<value being yielded>)`, in this case `Yield(y1)`.
+The first time `coroutine` is called, execution starts at the top, and passed parameters are assigned to a1, a2 and a3.  When execution reaches the first **yield** expression, control is returned to the caller, and the result is Yield(<value being yielded>), in this case `Yield(y1)`.
 
-The second time `coroutine` is called, execution resumes from the last **yield** expression, the value of which being a tuple containing parameters passed in by the caller.
+The second time `coroutine` is called, execution resumes immediately after the last executed **yield** expression, the value of which being a tuple containing parameters passed in by the caller.
 
 And so on.   When execution reaches end of the co-routine body, it returns for the last time, passing back value of the tail expression wrapped in Return(), i.e. `Return(result)`.
 
