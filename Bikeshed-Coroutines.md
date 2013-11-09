@@ -45,9 +45,9 @@ loop {
 
 ## Semantics
 The type of the closure in the example above is ```[&|~|@] fn (A1, A2, A3) -> CoResult<Y, R>```, where:
-**Y** is the inferred super-type of all yielded values,
-**R** is the type of the tail expression of co-routine body, 
-and **CoResult** is defined as follows:
+* **Y** is the inferred super-type of all yielded values,
+* **R** is the type of the tail expression of co-routine body, 
+* and **CoResult** is defined as follows:
 ```
 enum CoResult<Y,R> {
     Yield<Y>,
