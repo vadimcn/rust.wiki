@@ -14,7 +14,7 @@ Coroutine body may use the same statements as a normal lambda function, but also
 yield_stmt : 'yield' [ expr ] ;
 ```
 
-## Semantics
+### Example Usage
 
 This is used as follows:
 ```
@@ -42,7 +42,8 @@ loop {
 }
 ```
 
-The type of a closure is ```[&|~|@] fn (A1, A2, A3) -> CoResult<Y, R>```, where:
+## Semantics
+The type of the closure in the example above is ```[&|~|@] fn (A1, A2, A3) -> CoResult<Y, R>```, where:
 **Y** is the inferred super-type of all yielded values, i.e. `y1`, `y2`,
 **R** is the type of the tail expression of the co-routine body, 
 and **CoResult** is defined as follows:
