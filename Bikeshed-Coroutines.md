@@ -120,7 +120,8 @@ loop {
 ### Implementation notes
 
 I believe that for the most part, Rust compilation passes can treat co-routines just like normal lambdas, and
-in the livenses checking, borrow checking, type inference, etc, passes **yield** statements are treated similarly to function calls.
+in the livenses checking, borrow checking, type inference, etc, passes **yield** statements can be treated similarly 
+to function calls.
 
 Changes:
 * Types of "parameters" of **yield** expressions are sub-typed to the `Y` type parameter of the co-routine return value.
