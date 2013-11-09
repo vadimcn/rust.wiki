@@ -1,15 +1,15 @@
 ## New keywords 
 This proposal introduces two new Rust keywords: **coro** and **yield**.  
 
-"yield" already a reserved keyword, and while, in principle, adding "coro" can be avoided(+), I think that co-routine behavior is different enough from regular lambdas to merit a new keyword.
+"yield" already a reserved keyword, and while, in principle, adding "coro" can be avoided(+), I think that co-routine behavior is different enough from regular lambdas to merit a new keyword for them.
 
 (+) We could use the regular lambda syntax and infer that one is a co-routine by the presence of **yield** in its' body, the same way it's done in Python.
 
 ## Syntax
 ```
-param : ident [ ':' type ] ;
+coro_expr : 'coro' ident [ '(' [ param_list ] ')' [ '->' type ] ] block ;
 param_list : param [',' param ]* ;
-coro_expr : 'coro' ident [ '(' param_list ')' ] [ '->' type ] block ;
+param : ident [ ':' type ] ;
 ```
 Coroutine body may use the same statements as a normal lambda function, with an addition of **yield** statement:
 ```
