@@ -140,6 +140,11 @@ state_<N>:
 
 * Tail expression is translated as `return Return(...)` 
 
+## Send-ability
+
+Although superficially it would seem that co-routine closures are invoked multiple times, semantically this is not so, because
+resumptions continue at the point where execution was interrupted.  Co-coutines are similar to `once fn`'s
+
 ## Cleanup
 
 When a "normal" lambda closure goes out of scope, Rust runs destructors for all of closure's fields.
