@@ -49,11 +49,11 @@ fn main() {
 
 # Semantics
 The type of the closure in the example above is ```|A1, A2, A3| -> CoResult<Y, R>```, where:
-* A1,A2,A3 are the types of co-routine arguments and (A1,A2,A3) is the return type of **yield** expression in co-routine body,
+* A1,A2,A3 are the types of co-routine arguments and (A1,A2,A3) is the return type of **yield** expressions in the co-routine body,
 * Y is the inferred super-type of all yielded values,
-* R is the type of the tail expression of co-routine body, 
+* R is the type of the tail expression of co-routine body,
 * CoResult is defined as follows:
-```
+```rust
 enum CoResult<Y,R> {
     Yield<Y>,
     Return<R>
