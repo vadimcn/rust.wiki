@@ -6,11 +6,14 @@ This proposal introduces two new Rust keywords: **coro** and **yield**.
 (+) We could use the regular lambda syntax and infer that one is a co-routine by the presence of **yield** in its' body, the same way it's done in Python.
 
 # Syntax
-```
+```rust
 coro_expr : 'coro' ident [ '(' [ param_list ] ')' [ '->' type ] ] block ;
 param_list : param [',' param ]* ;
 param : ident [ ':' type ] ;
 ```
+
+Coroutine declaration may appear in the same places as current lambda functions.  Top-level functions cannot be coroutines (because coroutines need an environment block, just like lambdas).
+
 Coroutine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
 ```
 yield_expr : 'yield' [ expr ] ;
@@ -18,33 +21,34 @@ yield_expr : 'yield' [ expr ] ;
 
 ## Example Usage
 
-```
-let coroutine = [&|~|@] coro (a1:A1, a2:A2, a3: A3) {
-    ...
-    let mut i = 10
-    while i >= 0 {
+```rust
+fn main() {
+    let coroutine = coro (a1:A1, a2:A2, a3: A3) {
         ...
-        let (b1,b2,b3) = yield y1;
+        let mut i = 10
+        while i >= 0 {
+            ...
+            let (b1,b2,b3) = yield y1;
+            ...
+            let (c1,c2,c3) = yield y2;
+            ...
+            i -= 1;
+        }
         ...
-        let (c1,c2,c3) = yield y2;
-        ...
-        i -= 1;
+        result
     }
-    ...
-    result
-}
 
-loop {
-    let result = coroutine(<arg1>, <arg2>, <arg3>);
-    match result {
-        Yield(x) => { ... };
-        Return(y) => break; // reached the end of the co-routine
-    } 
+    // Consumer
+    let mut result = coroutine(a1, a2, a3);
+    while result.is_yield() {
+        // ... process result
+        result = coroutine(b1, b2, b3);
+    }
 }
 ```
 
 # Semantics
-The type of the closure in the example above is ```[&|~|@] fn (A1, A2, A3) -> CoResult<Y, R>```, where:
+The type of the closure in the example above is ```|A1, A2, A3| -> CoResult<Y, R>```, where:
 * A1,A2,A3 are the types of co-routine arguments and (A1,A2,A3) is the return type of **yield** expression in co-routine body,
 * Y is the inferred super-type of all yielded values,
 * R is the type of the tail expression of co-routine body, 
@@ -53,6 +57,14 @@ The type of the closure in the example above is ```[&|~|@] fn (A1, A2, A3) -> Co
 enum CoResult<Y,R> {
     Yield<Y>,
     Return<R>
+}
+
+impl CoResult<Y,R> {
+    fn is_yield() -> bool {...}
+    fn is_return() -> bool {...}
+    fn unwrap_yield() -> Y {...}
+    fn unwrap_return() -> R {...}
+    // and so on
 }
 ```
 
@@ -67,7 +79,7 @@ Attempting to invoke co-routine after that will cause task abort.
 # 'Physics' of co-routines
 
 The above example is translated into something like this (assume for a second that Rust supports **goto** statement):
-```
+```rust
 struct Closure {
     state : int;
     i : int;
@@ -108,12 +120,10 @@ And on the caller side:
 ```
 let coroutine = ~Closure { state: 0 };
 
-loop {
-    let result = coroutine(arg1, arg2, arg3);
-    match result {
-        Yield(x) => { ... };
-        Return(y) => break; // reached the end of the co-routine
-    } 
+let mut result = coroutine.invoke(a1, a2, a3);
+while result.is_yield() {
+    // ... process result
+    result = coroutine.invoke(b1, b2, b3);
 }
 ```
 
@@ -173,7 +183,7 @@ impl Drop for Closure {
 ## Iterators
 
 With the help of the following adapter,
-```
+```rust
 impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
     fn next(&mut self) -> Option<T> {
         match (*self)() {
@@ -184,7 +194,7 @@ impl<'self, T> Iterator<T> for &'self fn() -> CoResult<T,()> {
 }
 ```
 ... we can implement collection iterator in "procedural" style:
-```
+```rust
 impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
     fn iter(self) -> Iterator<'self, T> {
         coro {
@@ -197,9 +207,55 @@ impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
 }
 ```
 
+## Double-ended iterator
+
+Similarly, a double ended iterator can be implemented as follows:
+```rust
+enum IterEnd {
+    Head,
+    Tail
+}
+
+impl<'self, T> DoubleEndedIterator<T> for |IterEnd| -> CoResult<T,()> {
+    fn next(&mut self) -> Option<T> {
+        match (*self)(Tail) {
+            Yield(x) => Some(x),
+            Return(*) => None
+        }
+    }
+
+    fn next_back(&mut self) -> Option<A> {
+        match (*self)(Head) {
+            Yield(x) => Some(x),
+            Return(*) => None
+        }
+    }
+}
+
+impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
+    fn iter(self) -> DoubleEndedIterator<'self, T> {
+        coro(which_end: IterEnd) { // will be inferred as |IterEnd| -> CoResult<T,()>
+            let mut i = 0;
+            let mut j = self.len();
+            while i < j {
+                match which_end {
+                    which_end = yield self[i];
+                    i += 1;
+                }
+                else {
+                    j -= 1;
+                    which_end = yield self[j];
+                }
+            }
+        }
+    }
+}
+```
 
 ## Async I/O
 
-```
-
-```
+TODO
+Presumably something resembling C# async I/O.  It's unclear how callbacks would interact with Rust tasks model though, because in C# 
+callbacks happen on a different thread, but in Rust tasks can't share data.  
+- Does that mean that coroutines will need to be sent to other tasks?
+- Or, perhaps, tasks would need to work similarly to libuv event loops?
