@@ -16,7 +16,7 @@ Co-routine declaration may appear in the same places as current lambda functions
 Just like normal lambdas, co-routines may close over the variables of the containing function.
 
 Co-routine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
-```
+```rust
 yield_expr : 'yield' [ expr ] ;
 ```
 
@@ -159,7 +159,7 @@ Although superficially it would seem that co-routine closures are invoked multip
 
 When a "normal" lambda closure goes out of scope, Rust runs destructors for all of closure's fields.
 With co-routines, liveness of locals hoisted into the closure depends on its' current state.  
-If co-routine runs to completion, all is well, because locals will have been disposed of in the course of normal execution. 
+If a co-routine runs to completion, all is well, because locals will have been disposed of in the course of normal execution. 
 However when co-routine closure gets destroyed "prematurely", some extra clean-up will be needed:
 
 ```
@@ -256,8 +256,10 @@ impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
 
 ## Async I/O
 
-TODO
+**TODO**
+
 Presumably something resembling C# async I/O.  This is where the Return() variant of the CoResult will be useful - to return the final result of async computation.
+
 It's unclear how callbacks would interact with Rust tasks model though, because in C# callbacks happen on a different thread, but in Rust tasks can't share data.  
-- Does that mean that coroutines will need to be sent to other tasks?
+- Does this mean that coroutines will need to be sent to other tasks?
 - Or, perhaps, tasks would need to work similarly to libuv event loops?
