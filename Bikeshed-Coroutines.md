@@ -207,7 +207,7 @@ impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
 }
 ```
 
-## Double-ended iterator
+## Double-ended iterators
 
 Similarly, a double ended iterator can be implemented as follows:
 ```rust
