@@ -6,7 +6,7 @@ This proposal introduces two new Rust keywords: **coro** and **yield**.
 (+) We could use the regular lambda syntax and infer that one is a co-routine by the presence of **yield** in its' body, the same way it's done in Python.
 
 # Syntax
-```rust
+```text
 coro_expr : 'coro' ident [ '(' [ param_list ] ')' [ '->' type ] ] block ;
 param_list : param [',' param ]* ;
 param : ident [ ':' type ] ;
@@ -16,7 +16,7 @@ Co-routine declaration may appear in the same places as current lambda functions
 Just like normal lambdas, co-routines may close over the variables of the containing function.
 
 Co-routine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
-```rust
+```text
 yield_expr : 'yield' [ expr ] ;
 ```
 
