@@ -11,8 +11,9 @@ coro_expr : 'coro' ident [ '(' [ param_list ] ')' [ '->' type ] ] block ;
 param_list : param [',' param ]* ;
 param : ident [ ':' type ] ;
 ```
-
 Coroutine declaration may appear in the same places as current lambda functions.  Top-level functions cannot be coroutines (because coroutines need an environment block, just like lambdas).
+
+Just like normal lambdas, coroutines may close over the variables of the containing function.
 
 Coroutine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
 ```
@@ -74,7 +75,7 @@ The second time `coroutine` is called, execution resumes immediately after the l
 
 And so on.   When execution reaches end of the co-routine body, it returns for the last time, passing back value of the tail expression wrapped in Return(), i.e. `Return(result)`.
 
-Attempting to invoke co-routine after that will cause task abort.
+Attempting to invoke co-routine after that will cause a task abort.
 
 # 'Physics' of co-routines
 
@@ -83,8 +84,8 @@ The above example is translated into something like this (assume for a second th
 struct Closure {
     state : int;
     i : int;
+    // closed-over variables of the containing function (upvars) also go here
 }
-
 impl Closure {
     pub fn invoke(&mut self, a1:A1, a2:A2, a3: A3) {
         match (self.state) {
@@ -130,8 +131,7 @@ while result.is_yield() {
 ## Implementation notes
 
 I believe that for the most part, Rust compilation passes can treat co-routines just like normal lambdas, and
-in the livenses checking, borrow checking, type inference, etc, passes **yield** expressions can be treated similarly 
-to function calls.
+in the livenses checking, borrow checking, type inference, etc, passes **yield** expressions can be treated similarly to function calls.
 
 Changes:
 * Types of <expr> of all **yield** expressions are sub-typed to the Y type parameter of the co-routine return value.
