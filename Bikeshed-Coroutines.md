@@ -11,11 +11,11 @@ coro_expr : 'coro' ident [ '(' [ param_list ] ')' [ '->' type ] ] block ;
 param_list : param [',' param ]* ;
 param : ident [ ':' type ] ;
 ```
-Coroutine declaration may appear in the same places as current lambda functions.  Top-level functions cannot be coroutines (because coroutines need an environment block, just like lambdas).
+Co-routine declaration may appear in the same places as current lambda functions.  Top-level functions cannot be co-routines (because co-routines need an environment block, just like lambdas).
 
-Just like normal lambdas, coroutines may close over the variables of the containing function.
+Just like normal lambdas, co-routines may close over the variables of the containing function.
 
-Coroutine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
+Co-routine body may include the same statements as a normal lambda function, with an addition of the **yield** expression:
 ```
 yield_expr : 'yield' [ expr ] ;
 ```
@@ -86,6 +86,7 @@ struct Closure {
     i : int;
     // closed-over variables of the containing function (upvars) also go here
 }
+
 impl Closure {
     pub fn invoke(&mut self, a1:A1, a2:A2, a3: A3) {
         match (self.state) {
@@ -150,10 +151,9 @@ state_<N>:
 
 * Tail expression is translated as `return Return(...)` 
 
-## Send-ability
+## Once-ness
 
-Although superficially it would seem that co-routine closures are invoked multiple times, semantically this is not so, because
-resumptions continue at the point where execution was interrupted.  Co-coutines are similar to `once fn`'s
+Although superficially it would seem that co-routine closures are invoked multiple times, semantically this is not so, because  resumptions continue at the point where execution was interrupted.  In this regard co-routines would be similar to `once fn`'s and should be able to move variables out of their environment.
 
 ## Cleanup
 
@@ -216,7 +216,7 @@ enum IterEnd {
     Tail
 }
 
-impl<'self, T> DoubleEndedIterator<T> for |IterEnd| -> CoResult<T,()> {
+impl<'self, T> DoubleEndedIterator<T> for &'self fn() -> CoResult<T,()> {
     fn next(&mut self) -> Option<T> {
         match (*self)(Tail) {
             Yield(x) => Some(x),
@@ -224,7 +224,7 @@ impl<'self, T> DoubleEndedIterator<T> for |IterEnd| -> CoResult<T,()> {
         }
     }
 
-    fn next_back(&mut self) -> Option<A> {
+    fn next_back(&mut self) -> Option<T> {
         match (*self)(Head) {
             Yield(x) => Some(x),
             Return(*) => None
@@ -234,17 +234,19 @@ impl<'self, T> DoubleEndedIterator<T> for |IterEnd| -> CoResult<T,()> {
 
 impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
     fn iter(self) -> DoubleEndedIterator<'self, T> {
-        coro(which_end: IterEnd) { // will be inferred as |IterEnd| -> CoResult<T,()>
+        coro(which_end: IterEnd) {
             let mut i = 0;
             let mut j = self.len();
             while i < j {
                 match which_end {
-                    which_end = yield self[i];
-                    i += 1;
-                }
-                else {
-                    j -= 1;
-                    which_end = yield self[j];
+                    Tail => {  
+                         which_end = yield self[i];
+                         i += 1;
+                    },
+                    Head => {
+                        j -= 1;
+                        which_end = yield self[j];
+                    }
                 }
             }
         }
@@ -255,7 +257,7 @@ impl<'self,T> ImmutableVector<'self, T> for &'self [T] {
 ## Async I/O
 
 TODO
-Presumably something resembling C# async I/O.  It's unclear how callbacks would interact with Rust tasks model though, because in C# 
-callbacks happen on a different thread, but in Rust tasks can't share data.  
+Presumably something resembling C# async I/O.  This is where the Return() variant of the CoResult will be useful - to return the final result of async computation.
+It's unclear how callbacks would interact with Rust tasks model though, because in C# callbacks happen on a different thread, but in Rust tasks can't share data.  
 - Does that mean that coroutines will need to be sent to other tasks?
 - Or, perhaps, tasks would need to work similarly to libuv event loops?
